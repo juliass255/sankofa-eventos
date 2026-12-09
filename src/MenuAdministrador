@@ -1,0 +1,29 @@
+# integracao as consultas no MenuAdministrador:
+class MenuAdministrador:
+    def __init__(self, cepc):
+        self._cepc = cepc
+
+    def exibir_menu(self) -> None:
+        print("\n--- MENU ADMINISTRADOR ---")
+        print("1. Cadastrar Exposição (PB05 - Davi)")
+        print("2. Cadastrar Apresentação Musical (PB06 - Davi)")
+        print("3. Cadastrar Oficina (PB07 - Davi)")
+        print("4. Listar Eventos (PB09)")
+        print("5. Consultar Detalhes de Evento (PB10)")
+        print("0. Voltar")
+
+    def executar(self) -> None:
+        while True:
+            self.exibir_menu()
+            opcao = input("Escolha uma opção: ").strip()
+            try:
+                if opcao == "4":
+                    print("\n" + self._cepc.listar_eventos())
+                elif opcao == "5":
+                    codigo = input("Código do evento: ")
+                    print("\n" + self._cepc.consultar_evento_administrador(codigo))
+                elif opcao == "0":
+                    break
+                # Opções 1, 2 e 3 ficam reservadas para o Davi plugar os cadastros
+            except ValueError as erro:
+                print(f"[Erro]: {erro}")
