@@ -1,10 +1,10 @@
-from src.evento import Evento
 from src.consulta_eventos import ConsultaEventos
+from src.evento import Evento
 
 
 class CEPC(ConsultaEventos):
     def __init__(self):
-        self._eventos = []
+        self._eventos: list[Evento] = []
         self._participantes = []
         self._inscricoes = []
 
@@ -14,34 +14,30 @@ class CEPC(ConsultaEventos):
                 return evento
         raise ValueError(f"Evento com código '{codigo}' não encontrado.")
 
-    # --- PB08: BLOQUEAR CÓDIGO REPETIDO ---
-    def cadastrar_evento(self, novo_evento: Evento) -> None:
-        for evento in self._eventos:
-            if evento.codigo.lower() == novo_evento.codigo.lower():
-                raise ValueError(f"Já existe um evento cadastrado com o código '{novo_evento.codigo}'.")
-        self._eventos.append(novo_evento)
+    # --- PB08: BLOQUEAR CÓDIGO REPETIDO (CASE-INSENSITIVE) ---
+    def cadastrar_evento(self, evento: Evento) -> None:
+        for existente in self._eventos:
+            if existente.codigo.lower() == evento.codigo.lower():
+                raise ValueError(f"Já existe um evento cadastrado com o código '{evento.codigo}'.")
+        self._eventos.append(evento)
 
-    # --- CONSULTAS DO ADMINISTRADOR (Base para João - PB09 e PB10) ---
-    def listar_eventos_admin(self) -> str:
+    # --- LISTAGEM GERAL (USADA POR ADMIN PB09 E PARTICIPANTE PB11) ---
+    def listar_eventos(self) -> str:
         if not self._eventos:
-            return "Nenhum evento cadastrado."
-        return "\n".join(e.obter_dados_basicos() for e in self._eventos)
+            return "Nenhum evento cultural cadastrado."
+        return "\n".join(evento.obter_dados_basicos() for evento in self._eventos)
 
-    def consultar_detalhes_admin(self, codigo_evento: str) -> str:
-        evento = self._buscar_evento(codigo_evento)
+    # --- CONSULTA DETALHADA ADMINISTRADOR (PB10) ---
+    def consultar_evento_administrador(self, codigo: str) -> str:
+        evento = self._buscar_evento(codigo)
         return (
             f"{evento.obter_dados_basicos()}\n"
             f"Detalhes: {evento.obter_detalhes()}"
         )
 
-    # --- CONSULTAS DO PARTICIPANTE (PB11 e PB12 - Júlia) ---
-    def listar_programacao_participante(self) -> str:
-        if not self._eventos:
-            return "Nenhum evento disponível na programação."
-        return "\n".join(e.obter_dados_basicos() for e in self._eventos)
-
-    def consultar_detalhes_participante(self, codigo_evento: str) -> str:
-        evento = self._buscar_evento(codigo_evento)
+    # --- CONSULTA DETALHADA PARTICIPANTE (PB12 - JÚLIA) ---
+    def consultar_evento_participante(self, codigo: str) -> str:
+        evento = self._buscar_evento(codigo)
         situacao = (
             f"{evento.vagas_disponiveis()} vagas disponíveis"
             if evento.possui_vagas()
@@ -49,11 +45,16 @@ class CEPC(ConsultaEventos):
         )
         return (
             f"{evento.obter_dados_basicos()}\n"
-            f"Detalhes públicos: {evento.obter_detalhes()}\n"
+            f"Detalhes: {evento.obter_detalhes()}\n"
             f"Situação: {situacao}"
         )
 
-    # --- MÉTODOS DE ConsultaEventos ---
+    def consultar_custo_evento(self, codigo: str) -> str:
+        evento = self._buscar_evento(codigo)
+        custo = evento.calcular_custo()
+        return f"Evento: {evento.titulo} | Custo estimado: R$ {custo:.2f}"
+
+    # --- CONTRATO ConsultaEventos ---
     def consultar_dados_basicos(self, codigo_evento: str) -> str:
         return self._buscar_evento(codigo_evento).obter_dados_basicos()
 

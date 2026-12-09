@@ -1,9 +1,15 @@
-class ConsultaEventos:
+from abc import ABC, abstractmethod
+
+
+class ConsultaEventos(ABC):
+    @abstractmethod
     def consultar_dados_basicos(self, codigo_evento: str) -> str:
-        raise NotImplementedError("Método deve ser implementado.")
+        pass
 
+    @abstractmethod
     def consultar_vagas(self, codigo_evento: str) -> int:
-        raise NotImplementedError("Método deve ser implementado.")
+        pass
 
+    @abstractmethod
     def possui_vagas(self, codigo_evento: str) -> bool:
-        raise NotImplementedError("Método deve ser implementado.")
+        pass
