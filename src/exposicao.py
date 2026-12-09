@@ -13,8 +13,7 @@ class Exposicao(Evento):
         duracao: int = 0,
         capacidade_maxima: int = 0,
     ):
-        # Segue a assinatura da UML. Se Evento.__init__ ainda exigir 'categoria',
-        # passe self.obter_categoria() no argumento correspondente do super().__init__.
+        # posteriromente precisaremos passar um self.obter_categoria() no argumento correspondente do super().__init__.
         super().__init__(codigo, titulo, data_realizacao, duracao, capacidade_maxima)
         self.__quantidade_salas = quantidade_salas
         self.__quantidade_obras = quantidade_obras
