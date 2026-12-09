@@ -1,0 +1,33 @@
+#integracao as consultas no MenuParticipante:
+class MenuParticipante:
+    def __init__(self, cepc):
+        self._cepc = cepc
+        self._codigo_participante = ""
+
+    def identificar_participante(self) -> bool:
+        codigo = input("Informe seu código de participante (ou Enter para visitante): ").strip()
+        self._codigo_participante = codigo if codigo else "VISITANTE"
+        return True
+
+    def exibir_menu(self) -> None:
+        print(f"\n--- MENU PARTICIPANTE ({self._codigo_participante}) ---")
+        print("1. Consultar Programação (PB11)")
+        print("2. Ver Detalhes e Vagas de um Evento (PB12)")
+        print("0. Voltar")
+
+    def executar(self) -> None:
+        if not self.identificar_participante():
+            return
+        while True:
+            self.exibir_menu()
+            opcao = input("Escolha uma opção: ").strip()
+            try:
+                if opcao == "1":
+                    print("\n" + self._cepc.listar_eventos())
+                elif opcao == "2":
+                    codigo = input("Código do evento: ")
+                    print("\n" + self._cepc.consultar_evento_participante(codigo))
+                elif opcao == "0":
+                    break
+            except ValueError as erro:
+                print(f"[Erro]: {erro}")
