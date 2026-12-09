@@ -42,7 +42,7 @@ Inspirado no ideograma *Sankofa* da tradição Akan (África Ocidental) e na efe
     * `develop`: branch de integração contínua do Sprint em andamento.
     * `feature/pbXX-descricao` ou `docs/descricao`: branches criadas a partir da `develop` para cada tarefa do Sprint[cite: 11].
   * **Fluxo de Integração:** Toda alteração é submetida via **Pull Request (PR)** e revisada por outro integrante da equipe antes do *merge*[cite: 11, 14].
-* **Gestão de Tarefas e Acompanhamento:** Quadro Kanban no **Trello** ([inserir link público do quadro Trello]) organizado nas colunas: `Sprint 1 - Concluído`, `Sprint 2 - A Fazer (Em Execução)`, `Sprint 3 - Planejado (Próximo Sprint)`, `Em Andamento / Revisão de Código` e `Concluído (Sprint Atual)`[cite: 10, 14].
+* **Gestão de Tarefas e Acompanhamento:** Quadro Kanban no **Trello** *https://trello.com/b/c8dXLcZY/%F0%9F%92%BB-cepc-desenvolvimento-scrum* organizado nas colunas: `Sprint 1 - Concluído`, `Sprint 2 - A Fazer (Em Execução)`, `Sprint 3 - Planejado (Próximo Sprint)`, `Em Andamento / Revisão de Código` e `Concluído (Sprint Atual)`[cite: 10, 14].
 * **Comunicação e Cadência:** Sprints de 2 semanas com reuniões de planejamento, acompanhamento semanal e revisão/retrospectiva ao final de cada ciclo, apoiadas por comunicação assíncrona via WhatsApp/Discord[cite: 14].
 * **Definição de Pronto (DoD):** Um item do backlog só é considerado concluído quando[cite: 14]:
   1. Todos os critérios de aceitação da história/PB são atendidos[cite: 14];
