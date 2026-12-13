@@ -1,7 +1,6 @@
 from datetime import date
 from src.evento import Evento
 
-
 class Exposicao(Evento):
     def __init__(
         self,
@@ -13,7 +12,6 @@ class Exposicao(Evento):
         duracao: int = 0,
         capacidade_maxima: int = 0,
     ):
-        # posteriromente precisaremos passar um self.obter_categoria() no argumento correspondente do super().__init__.
         super().__init__(codigo, titulo, data_realizacao, duracao, capacidade_maxima)
         self.__quantidade_salas = quantidade_salas
         self.__quantidade_obras = quantidade_obras
@@ -27,7 +25,8 @@ class Exposicao(Evento):
         return self.__quantidade_obras
 
     def validar_dados(self) -> bool:
-        if not super().validar_dados():
+        # Evento valida os dados gerais e pode retornar None ou levantar ValueError.
+        if super().validar_dados() is False:
             return False
         if not isinstance(self.__quantidade_salas, int) or isinstance(self.__quantidade_salas, bool):
             return False
@@ -46,4 +45,4 @@ class Exposicao(Evento):
         )
 
     def calcular_custo(self) -> float:
-        return float((self.__quantidade_salas * 500.0) + (self.__quantidade_obras * 100.0))
+        return float(self.__quantidade_salas * 500 + self.__quantidade_obras * 100)
