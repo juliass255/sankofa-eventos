@@ -1,29 +1,120 @@
 # integracao as consultas no MenuAdministrador:
+from datetime import datetime
+from src.exposicao import Exposicao
+from src.apresentacao_musical import ApresentacaoMusical
+from src.oficina import Oficina
+
 class MenuAdministrador:
     def __init__(self, cepc):
         self._cepc = cepc
 
     def exibir_menu(self) -> None:
         print("\n--- MENU ADMINISTRADOR ---")
-        print("1. Cadastrar Exposição (PB05 - Davi)")
-        print("2. Cadastrar Apresentação Musical (PB06 - Davi)")
-        print("3. Cadastrar Oficina (PB07 - Davi)")
-        print("4. Listar Eventos (PB09)")
-        print("5. Consultar Detalhes de Evento (PB10)")
+        print("1. Cadastrar Exposição")
+        print("2. Cadastrar Apresentação Musical")
+        print("3. Cadastrar Oficina")
+        print("4. Listar Eventos")
+        print("5. Consultar Detalhes de Evento")
         print("0. Voltar")
+
+    def _ler_texto(self, campo: str) -> str:
+        valor = input(campo + ": ").strip()
+        if not valor:
+            raise ValueError(campo + " é obrigatório(a).")
+        return valor
+
+    def _ler_inteiro(self, campo: str, opcional: bool = False) -> int:
+        mensagem = campo + ": "
+        if opcional:
+            mensagem = campo + " (Enter para 0): "
+        texto = input(mensagem).strip()
+        if opcional and not texto:
+            return 0
+        try:
+            valor = int(texto)
+        except ValueError:
+            raise ValueError(campo + " deve ser um número inteiro.")
+        if valor < 0:
+            raise ValueError(campo + " não pode ser negativo(a).")
+        return valor
+
+    def _ler_dados_gerais(self):
+        codigo = self._ler_texto("Código")
+        titulo = self._ler_texto("Título")
+        texto_data = self._ler_texto("Data (DD/MM/AAAA)")
+        try:
+            data_realizacao = datetime.strptime(texto_data, "%d/%m/%Y").date()
+        except ValueError:
+            raise ValueError("Data inválida. Use DD/MM/AAAA.")
+        duracao = self._ler_inteiro("Duração em horas", True)
+        capacidade = self._ler_inteiro("Capacidade máxima", True)
+        return codigo, titulo, data_realizacao, duracao, capacidade
+
+    def _registrar_evento(self, evento) -> None:
+        # Compatível com a CEPC atual, que retorna None e usa ValueError.
+        # A CEPC também deve validar o objeto para proteger o domínio.
+        if not evento.validar_dados():
+            raise ValueError("Dados específicos do evento inválidos.")
+        self._cepc.cadastrar_evento(evento)
+        print("Evento cadastrado com sucesso.")
+
+    # PB05
+    def cadastrar_exposicao(self) -> None:
+        print("\n--- CADASTRO DE EXPOSIÇÃO ---")
+        codigo, titulo, data, duracao, capacidade = self._ler_dados_gerais()
+        salas = self._ler_inteiro("Quantidade de salas")
+        obras = self._ler_inteiro("Quantidade de obras")
+        evento = Exposicao(codigo, titulo, data, salas, obras, duracao, capacidade)
+        self._registrar_evento(evento)
+
+    # PB06
+    def cadastrar_apresentacao_musical(self) -> None:
+        print("\n--- CADASTRO DE APRESENTAÇÃO MUSICAL ---")
+        codigo, titulo, data, duracao, capacidade = self._ler_dados_gerais()
+        estilo = self._ler_texto("Estilo musical")
+        artistas = self._ler_inteiro("Quantidade de artistas")
+        resposta = input("Haverá transmissão on-line? (s/n): ").strip().lower()
+        if resposta == "s":
+            link = self._ler_texto("Link de transmissão")
+        elif resposta == "n":
+            link = None
+        else:
+            raise ValueError("Informe s ou n para a transmissão.")
+        evento = ApresentacaoMusical(codigo, titulo, data, estilo, artistas,
+                                    link, duracao, capacidade)
+        self._registrar_evento(evento)
+
+    # PB07
+    def cadastrar_oficina(self) -> None:
+        print("\n--- CADASTRO DE OFICINA ---")
+        codigo, titulo, data, duracao, capacidade = self._ler_dados_gerais()
+        tema = self._ler_texto("Tema")
+        instrutor = self._ler_texto("Instrutor responsável")
+        horas = self._ler_inteiro("Horas de atividades práticas")
+        evento = Oficina(codigo, titulo, data, tema, instrutor, horas,
+                         duracao, capacidade)
+        self._registrar_evento(evento)
 
     def executar(self) -> None:
         while True:
             self.exibir_menu()
             opcao = input("Escolha uma opção: ").strip()
             try:
-                if opcao == "4":
+                if opcao == "1":
+                    self.cadastrar_exposicao()
+                elif opcao == "2":
+                    self.cadastrar_apresentacao_musical()
+                elif opcao == "3":
+                    self.cadastrar_oficina()
+                elif opcao == "4":
                     print("\n" + self._cepc.listar_eventos())
                 elif opcao == "5":
                     codigo = input("Código do evento: ")
                     print("\n" + self._cepc.consultar_evento_administrador(codigo))
                 elif opcao == "0":
                     break
-                # Opções 1, 2 e 3 ficam reservadas para o Davi plugar os cadastros
+                else:
+                    print("Opção inválida.")
             except ValueError as erro:
                 print(f"[Erro]: {erro}")
+
