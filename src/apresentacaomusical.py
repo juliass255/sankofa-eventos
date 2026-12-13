@@ -1,6 +1,5 @@
 from datetime import date
-from evento import Evento
-
+from src.evento import Evento
 
 class ApresentacaoMusical(Evento):
     def __init__(
@@ -17,7 +16,6 @@ class ApresentacaoMusical(Evento):
         super().__init__(codigo, titulo, data_realizacao, duracao, capacidade_maxima)
         self.__estilo_musical = estilo_musical.strip() if isinstance(estilo_musical, str) else ""
         self.__quantidade_artistas = quantidade_artistas
-        # Quando não há transmissão (None), nenhum endereço é armazenado (RN07 / HU-A02)
         if link_transmissao is None:
             self.__link_transmissao = None
         elif isinstance(link_transmissao, str):
@@ -38,7 +36,7 @@ class ApresentacaoMusical(Evento):
         return self.__link_transmissao
 
     def validar_dados(self) -> bool:
-        if not super().validar_dados():
+        if super().validar_dados() is False:
             return False
         if len(self.__estilo_musical) == 0:
             return False
@@ -46,7 +44,6 @@ class ApresentacaoMusical(Evento):
             return False
         if self.__quantidade_artistas < 0:
             return False
-        # Se link_transmissao foi informado (não é None), não pode ser vazio
         if self.__link_transmissao is not None and len(self.__link_transmissao) == 0:
             return False
         return True
@@ -55,7 +52,9 @@ class ApresentacaoMusical(Evento):
         return "Apresentação Musical"
 
     def obter_detalhes(self) -> str:
-        transmissao = "Sim" if self.possui_transmissao() else "Não"
+        transmissao = "Não"
+        if self.possui_transmissao():
+            transmissao = "Sim"
         return (
             f"Categoria: {self.obter_categoria()}\n"
             f"Estilo musical: {self.__estilo_musical}\n"
@@ -64,4 +63,4 @@ class ApresentacaoMusical(Evento):
         )
 
     def calcular_custo(self) -> float:
-        return float(self.__quantidade_artistas * 800.0)
+        return float(self.__quantidade_artistas * 800)
