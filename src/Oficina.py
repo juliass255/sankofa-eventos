@@ -1,6 +1,5 @@
 from datetime import date
-from evento import Evento
-
+from src.evento import Evento
 
 class Oficina(Evento):
     def __init__(
@@ -29,7 +28,7 @@ class Oficina(Evento):
         return self.__horas_praticas
 
     def validar_dados(self) -> bool:
-        if not super().validar_dados():
+        if super().validar_dados() is False:
             return False
         if len(self.__tema) == 0 or len(self.__instrutor) == 0:
             return False
@@ -49,4 +48,4 @@ class Oficina(Evento):
         )
 
     def calcular_custo(self) -> float:
-        return float(self.__horas_praticas * 120.0)
+        return float(self.__horas_praticas * 120)
