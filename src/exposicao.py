@@ -25,7 +25,7 @@ class Exposicao(Evento):
         return self.__quantidade_obras
 
     def validar_dados(self) -> bool:
-        # Evento valida os dados gerais e pode retornar None ou levantar ValueError.
+        # Evento valida os dados gerais e pode retornar None ou levantar ValueError
         if super().validar_dados() is False:
             return False
         if not isinstance(self.__quantidade_salas, int) or isinstance(self.__quantidade_salas, bool):

@@ -25,7 +25,7 @@ class Evento(ABC):
         self.capacidade_maxima = capacidade_maxima
         self._validar_dados_base()
 
-    # --- PROPRIEDADES (GETTERS E SETTERS) ---
+    # --- PROPRIEDADES (GETTERS E SETTERS) 
     @property
     def codigo(self) -> str:
         return self._codigo
@@ -75,8 +75,9 @@ class Evento(ABC):
         if not isinstance(self._data_realizacao, date):
             raise ValueError("A data de realização deve ser uma data válida.")
 
-    def validar_dados(self) -> None:
+    def validar_dados(self) -> bool:
         self._validar_dados_base()
+        return True
 
     # --- MÉTODOS DE NEGÓCIO ---
     def adicionar_inscricao(self, inscricao) -> None:
@@ -97,7 +98,24 @@ class Evento(ABC):
             f"Vagas: {self.vagas_disponiveis()}/{self._capacidade_maxima}"
         )
 
-    # --- MÉTODOS ABSTRATOS (OBRIGATÓRIOS NAS SUBCLASSES DO DAVI) ---
+    # --- SOBRECARGA DE OPERADORES ---
+    def __eq__(self, outro) -> bool:
+        # Dois eventos são iguais quando têm o mesmo código (RN01)
+        if isinstance(outro, Evento):
+            return self._codigo.lower() == outro.codigo.lower()
+        return False
+
+    def __hash__(self) -> int:
+        return hash(self._codigo.lower())
+
+    def __lt__(self, outro) -> bool:
+        # Usado pelo sorted() para listar a programação em ordem de data (HU-A05)
+        return self._data_realizacao < outro.data_realizacao
+
+    def __str__(self) -> str:
+        return self.obter_dados_basicos()
+
+    # --- MÉTODOS ABSTRATOS (OBRIGATÓRIOS NAS SUBCLASSESs DAVI) 
     @abstractmethod
     def obter_categoria(self) -> str:
         pass

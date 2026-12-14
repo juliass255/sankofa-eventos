@@ -1,12 +1,14 @@
-# integracao as consultas no MenuAdministrador:
 from datetime import datetime
+
+from src.apresentacaomusical import ApresentacaoMusical
 from src.exposicao import Exposicao
-from src.apresentacao_musical import ApresentacaoMusical
 from src.oficina import Oficina
+from src.participante import Participante
+
 
 class MenuAdministrador:
-    def __init__(self, cepc):
-        self._cepc = cepc
+    def __init__(self):
+        self._cepc = None
 
     def exibir_menu(self) -> None:
         print("\n--- MENU ADMINISTRADOR ---")
@@ -15,8 +17,11 @@ class MenuAdministrador:
         print("3. Cadastrar Oficina")
         print("4. Listar Eventos")
         print("5. Consultar Detalhes de Evento")
-        print("0. Voltar")
+        print("6. Cadastrar Participante")
+        print("7. Listar Participantes")
+        print("0. Sair")
 
+    # ---------- leitura de dados ----------
     def _ler_texto(self, campo: str) -> str:
         valor = input(campo + ": ").strip()
         if not valor:
@@ -50,14 +55,13 @@ class MenuAdministrador:
         capacidade = self._ler_inteiro("Capacidade máxima", True)
         return codigo, titulo, data_realizacao, duracao, capacidade
 
-    def _registrar_evento(self, evento) -> None:
-        # Compatível com a CEPC atual, que retorna None e usa ValueError.
-        # A CEPC também deve validar o objeto para proteger o domínio.
-        if not evento.validar_dados():
-            raise ValueError("Dados específicos do evento inválidos.")
-        self._cepc.cadastrar_evento(evento)
-        print("Evento cadastrado com sucesso.")
+    def _mostrar_resultado(self, sucesso: bool) -> None:
+        if sucesso:
+            print("[OK] " + self._cepc.obter_mensagem())
+        else:
+            print("[Erro] " + self._cepc.obter_mensagem())
 
+    # ---------- eventos ----------
     # PB05
     def cadastrar_exposicao(self) -> None:
         print("\n--- CADASTRO DE EXPOSIÇÃO ---")
@@ -65,7 +69,7 @@ class MenuAdministrador:
         salas = self._ler_inteiro("Quantidade de salas")
         obras = self._ler_inteiro("Quantidade de obras")
         evento = Exposicao(codigo, titulo, data, salas, obras, duracao, capacidade)
-        self._registrar_evento(evento)
+        self._mostrar_resultado(self._cepc.cadastrar_evento(evento))
 
     # PB06
     def cadastrar_apresentacao_musical(self) -> None:
@@ -81,8 +85,8 @@ class MenuAdministrador:
         else:
             raise ValueError("Informe s ou n para a transmissão.")
         evento = ApresentacaoMusical(codigo, titulo, data, estilo, artistas,
-                                    link, duracao, capacidade)
-        self._registrar_evento(evento)
+                                     link, duracao, capacidade)
+        self._mostrar_resultado(self._cepc.cadastrar_evento(evento))
 
     # PB07
     def cadastrar_oficina(self) -> None:
@@ -93,9 +97,21 @@ class MenuAdministrador:
         horas = self._ler_inteiro("Horas de atividades práticas")
         evento = Oficina(codigo, titulo, data, tema, instrutor, horas,
                          duracao, capacidade)
-        self._registrar_evento(evento)
+        self._mostrar_resultado(self._cepc.cadastrar_evento(evento))
 
-    def executar(self) -> None:
+    # ---------- participantes ----------
+    # PB13 e PB14
+    def cadastrar_participante(self) -> None:
+        print("\n--- CADASTRO DE PARTICIPANTE ---")
+        codigo = self._ler_texto("Código")
+        nome = self._ler_texto("Nome")
+        email = self._ler_texto("E-mail")
+        telefone = self._ler_texto("Telefone")
+        participante = Participante(codigo, nome, email, telefone)
+        self._mostrar_resultado(self._cepc.cadastrar_participante(participante))
+
+    def executar(self, cepc) -> None:
+        self._cepc = cepc
         while True:
             self.exibir_menu()
             opcao = input("Escolha uma opção: ").strip()
@@ -109,12 +125,15 @@ class MenuAdministrador:
                 elif opcao == "4":
                     print("\n" + self._cepc.listar_eventos())
                 elif opcao == "5":
-                    codigo = input("Código do evento: ")
+                    codigo = self._ler_texto("Código do evento")
                     print("\n" + self._cepc.consultar_evento_administrador(codigo))
+                elif opcao == "6":
+                    self.cadastrar_participante()
+                elif opcao == "7":
+                    print("\n" + self._cepc.listar_participantes())
                 elif opcao == "0":
                     break
                 else:
                     print("Opção inválida.")
             except ValueError as erro:
                 print(f"[Erro]: {erro}")
-
