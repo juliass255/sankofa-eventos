@@ -1,4 +1,4 @@
-# Sankofa Eventos — Sistema de Gestão Cultural (CEPC)
+# Sankofa Eventos - Sistema de Gestão Cultural (CEPC)
 
 > *"Se wo were fi na wosankofa a yenkyi"* — Não é tabu voltar atrás e buscar o que esqueceu.
 
@@ -117,11 +117,13 @@ O Product Backlog foi revisado pela equipe e distribuído em **6 Sprints** incre
 ## Registro dos Sprints (PB39)
 
 ### Sprint 1 — Preparação e Modelagem
-* **Objetivo:** Estruturar o ambiente colaborativo da equipe, definir os papéis do Scrum, consolidar a arquitetura orientada a objetos em UML e priorizar o Product Backlog para o início do desenvolvimento[cite: 14].
-* **Itens Concluídos:** `PB01`, `PB02` e `PB03`[cite: 15].
+* **Objetivo:** Estruturar o ambiente colaborativo da equipe, definir os papéis do Scrum, consolidar a arquitetura orientada a objetos em UML e priorizar o Product Backlog para o início do desenvolvimento
+* **Itens Concluídos:** `PB01`, `PB02` e `PB03`
 * **Atividades Realizadas e Decisões Tomadas:**
-  * Criação do repositório `sankofa-eventos` no GitHub com fluxo baseado em Pull Requests e configuração do quadro Scrum no Trello com checklists da Definição de Pronto[cite: 10, 11].
+  * Criação do repositório `sankofa-eventos` no GitHub com fluxo baseado em Pull Requests e configuração do quadro Scrum no Trello com checklists da Definição de Pronto.
   * Consolidação de duas versões iniciais do diagrama de classes em uma modelagem unificada (v3), delegando à própria classe `Evento` o controle de suas vagas disponíveis (`vagas_disponiveis()`) e adotando exceções de domínio para tratamento de erros de negócio.
   * Uso da enumeração `StatusInscricao` (`ATIVA`, `CANCELADA`) e modelagem dos diagramas de sequência para os fluxos principais de Administrador e Participante.
 * **Dificuldades Encontradas:** Alinhamento inicial entre as propostas de modelagem da equipe sobre a distribuição de responsabilidades entre a controladora `CEPC` e as entidades de domínio, superado durante a revisão arquitetural conjunta.
-* **Pendências:** Nenhuma pendência para o Sprint 1; início da codificação da estrutura base e entidades de eventos programado para o Sprint 2[cite: 14, 15].
+* **Pendências:** Nenhuma pendência para o Sprint 1; início da codificação da estrutura base e entidades de eventos programado para o Sprint 2.
+
+
