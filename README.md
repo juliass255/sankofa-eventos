@@ -126,4 +126,46 @@ O Product Backlog foi revisado pela equipe e distribuído em **6 Sprints** incre
 * **Dificuldades Encontradas:** Alinhamento inicial entre as propostas de modelagem da equipe sobre a distribuição de responsabilidades entre a controladora `CEPC` e as entidades de domínio, superado durante a revisão arquitetural conjunta.
 * **Pendências:** Nenhuma pendência para o Sprint 1; início da codificação da estrutura base e entidades de eventos programado para o Sprint 2.
 
+### Sprint 2 — Estrutura Base e Gestão de Eventos
+* **Objetivo:** Entregar a primeira versão executável da aplicação, com escolha de perfil e o cadastro e a consulta dos três tipos de evento cultural.
+* **Itens Concluídos:** `PB04`, `PB05`, `PB06`, `PB07`, `PB08`, `PB09`, `PB10`, `PB11`, `PB12`, `PB36` e `PB37`
+* **Atividades Realizadas e Decisões Tomadas:**
+  * Criação do ponto de entrada `main.py` e da classe `Aplicacao`, que permite escolher entre os perfis Administrador e Participante, cada um com o seu menu (`MenuAdministrador` e `MenuParticipante`).
+  * Implementação da classe abstrata `Evento` (`ABC` e `@abstractmethod`) e das subclasses `Exposicao`, `ApresentacaoMusical` e `Oficina`, que herdam de `Evento` e chamam `super().__init__()`. Cada subclasse implementa `obter_categoria()`, `obter_detalhes()` e `calcular_custo()`.
+  * Encapsulamento com atributos protegidos (`_codigo`, `_titulo`, ...) e métodos de acesso `get_...()`.
+  * Validação com o método `validar_dados()`, que retorna `True` ou `False`: código e título obrigatórios, duração e capacidade não negativas e, na apresentação musical, link de transmissão válido quando informado. Nas subclasses, `validar_dados()` reaproveita a validação da classe mãe com `super().validar_dados()`.
+  * Igualdade entre eventos pelo código com `__eq__` (RN01), o que impede o cadastro de códigos repetidos, sem diferenciar maiúsculas e minúsculas. O `__str__` mostra os dados básicos do evento.
+  * Listagem da programação usando polimorfismo: o `CEPC` chama `obter_dados_basicos()` e `obter_detalhes()` sem precisar saber o tipo do evento.
+  * O participante consulta os detalhes e as vagas de um evento, mas não vê o link de transmissão. O administrador vê os detalhes completos, incluindo o link.
+  * Dados armazenados apenas em memória, em listas dentro do `CEPC` (PB37).
+  * Execução dos casos de teste do Sprint 2 (`testes/teste_sprint2.py`, 8 testes).
+* **Dificuldades Encontradas:** Separar o que é responsabilidade dos menus (ler e conferir o que o usuário digita) do que é regra de negócio (classes de domínio). A equipe decidiu que nenhuma classe de domínio usa `input()` ou `print()`.
+* **Pendências:** Cadastro de participantes e inscrições, planejados para o Sprint 3.
 
+### Sprint 3 — Participantes e Inscrições
+* **Objetivo:** Permitir o cadastro de participantes e a inscrição em eventos, respeitando as regras de vagas e de inscrição repetida.
+* **Itens Concluídos:** `PB13`, `PB14`, `PB15`, `PB16`, `PB17`, `PB18`, `PB19` e `PB20`
+* **Atividades Realizadas e Decisões Tomadas:**
+  * Implementação da classe `Participante`, com validação de campos obrigatórios e de formato do e-mail, e igualdade pelo código com `__eq__`.
+  * Identificação do participante apenas pelo código, sem senha (PB36), a partir do menu do participante.
+  * Implementação da classe `Inscricao`, ligando um `Participante` a um `Evento`. O código da inscrição é gerado pelo `CEPC` em sequência (`INS001`, `INS002`, ...) e a data é registrada automaticamente.
+  * O status da inscrição passou a ser representado por campos estáticos da classe (`Inscricao.ATIVA` e `Inscricao.CANCELADA`) no lugar da enumeração `StatusInscricao` prevista no Sprint 1, para manter o código dentro dos conteúdos vistos em aula.
+  * Regras de inscrição no `CEPC`: evento lotado ou com capacidade zero não aceita inscrição (RN02), o participante não pode ter duas inscrições ativas no mesmo evento (RN03) e pode se inscrever em eventos diferentes. Antes de confirmar, o menu mostra o evento e as vagas.
+  * A programação passou a ser exibida sempre em ordem de data: cada evento é inserido na posição certa da lista no momento do cadastro.
+  * Execução dos testes de regressão do Sprint 2 e dos casos de teste do Sprint 3 (`testes/teste_sprint3.py`, 11 testes).
+* **Dificuldades Encontradas:** Definir onde ficaria o controle de vagas. A equipe manteve a decisão do Sprint 1: cada `Evento` guarda as suas inscrições e calcula `vagas_disponiveis()`, contando apenas as inscrições ativas (RN08).
+* **Pendências:** Consulta e cancelamento de inscrições, que ficaram para o Sprint 4.
+
+### Sprint 4 — Integração, Testes e Método Main (Incremento 4)
+* **Objetivo:** Integrar todas as partes da aplicação, testar o sistema completo e implementar o método `main` para carregar os dados e simular a interação com o sistema, conforme solicitado para o Incremento 4.
+* **Itens Concluídos:** `PB38` (testes dos fluxos principais) e a integração dos itens dos Sprints anteriores. Junto com a integração foram finalizados os fluxos de consulta e cancelamento de inscrições (`PB21` a `PB27`), necessários para que os dois perfis funcionassem de ponta a ponta.
+* **Atividades Realizadas e Decisões Tomadas:**
+  * **Método main:** a função `main()` do arquivo `main.py` cria o `CEPC`, carrega os dados de demonstração com `carregar_dados_demonstracao()` e abre a aplicação para a interação pelos menus dos dois perfis. Também aceita `--vazio` (sistema sem dados) e `--testes` (executa todos os testes).
+  * **Carga de dados:** o arquivo `src/dados_demonstracao.py` cadastra 5 eventos (2 exposições, 2 apresentações musicais e 1 oficina), 3 participantes e 3 inscrições usando os próprios métodos do `CEPC`, de modo que as regras de negócio também valem para os dados carregados. Os dados já deixam prontos os casos para demonstrar: evento lotado, evento sem vagas, inscrição ativa, inscrição cancelada e evento com e sem transmissão.
+  * **Integração:** o participante consulta as suas inscrições e cancela apenas as suas; o administrador consulta as inscrições de um evento e cancela qualquer inscrição. O cancelamento não apaga o registro, apenas muda o status, e a vaga é liberada automaticamente (RN04), permitindo nova inscrição. O link de transmissão só é exibido para quem tem inscrição ativa na apresentação musical (RN05).
+  * **Interface `ConsultaEventos`:** classe abstrata apenas com métodos abstratos, implementada pelo `CEPC`, para consultas externas somente de leitura (dados básicos e vagas).
+  * **Testes:** todos os testes foram reunidos no executor `testes/executar_testes.py`, acionado por `python main.py --testes`. São 38 testes ao todo: 8 do Sprint 2, 11 do Sprint 3 e 19 do Sprint 4, incluindo um teste que confere a situação dos dados de demonstração carregados pelo `main`. Todos passaram.
+  * **Simulação da interação:** o sistema foi executado com os dados carregados, percorrendo pelos menus os fluxos do administrador (listar programação, consultar evento, consultar inscrições de um evento, cancelar inscrição) e do participante (entrar pelo código, consultar programação, inscrever-se, consultar inscrições, cancelar e obter o link de transmissão).
+  * **Simplificação do código:** o código foi revisado para usar apenas conteúdos vistos em aula. Foram trocados anotações de tipo, `@property`, `Enum`, herança múltipla e list comprehensions por getters simples, campos estáticos e laços `for`. As validações do domínio passaram a retornar `True` ou `False`, e o tratamento de exceção (`try/except`) ficou apenas nos menus, para entradas digitadas de forma errada (número ou data).
+* **Dificuldades Encontradas:** Garantir que as funcionalidades dos Sprints anteriores continuassem funcionando depois da integração e da simplificação do código. Os testes de regressão dos Sprints 2 e 3 foram executados novamente a cada mudança.
+* **Pendências:** Exibição do custo estimado dos eventos no menu do administrador (`PB28` a `PB30`; o método `calcular_custo()` já existe em cada tipo de evento) e documentação final (`PB35`), planejadas para os próximos Sprints. O questionário do Incremento 4 é respondido individualmente por cada integrante.
